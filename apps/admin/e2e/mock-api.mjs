@@ -73,7 +73,7 @@ function reset() {
       quoteValidityDays: 30,
       prefixes: { quote: "DEV", proforma: "PRO", invoice: "FAC" },
       bankDetails: null,
-      paymentInstructions: "MonCash / Zelle",
+      paymentInstructions: "Carte, Zelle ou virement bancaire",
       defaultTerms: "Paiement à 15 jours.",
       footerNote: null,
       logoUrl: null,
@@ -96,9 +96,10 @@ function reset() {
 
   const c1 = { id: id("cus"), email: "jean@example.com", fullName: "Jean Baptiste", company: "Boutique Soleil", phone: "+509 3700 0001", address: "12 rue Capois", city: "Port-au-Prince", country: "HT", taxId: null, notes: null, userId: null, source: "ORDER", createdAt: now() };
   const c2 = { id: id("cus"), email: "marie@example.com", fullName: "Marie Louis", company: null, phone: "+509 3700 0002", address: null, city: "Cap-Haïtien", country: "HT", taxId: null, notes: null, userId: null, source: "ADMIN", createdAt: now() };
-  S.customers.push(c1, c2);
+  const c3 = { id: id("cus"), email: "rose@example.com", fullName: "Rose Kanaval", company: "Kanaval SA", phone: "+509 3700 0100", address: null, city: "Jacmel", country: "HT", taxId: null, notes: null, userId: null, source: "ORDER", createdAt: now() };
+  S.customers.push(c1, c2, c3);
   S.quoteRequests.push(
-    { id: id("qr"), reference: "DMD-2026-000001", service: "EVENT", size: "grand", status: "NEW", fullName: "Rose Kanaval", company: "Kanaval SA", phone: "+509 3700 0100", email: "rose@example.com", project: "2 000 bandanas et 500 t-shirts pour le carnaval", quantity: 2500, message: "Livraison à Jacmel", logo: null, customerId: c1.id, internalNote: null, createdAt: now(), updatedAt: now() },
+    { id: id("qr"), reference: "DMD-2026-000001", service: "EVENT", size: "grand", status: "NEW", fullName: "Rose Kanaval", company: "Kanaval SA", phone: "+509 3700 0100", email: "rose@example.com", project: "2 000 bandanas et 500 t-shirts pour le carnaval", quantity: 2500, message: "Livraison à Jacmel", logo: null, customerId: c3.id, internalNote: null, createdAt: now(), updatedAt: now() },
     { id: id("qr"), reference: "DMD-2026-000002", service: "SOURCING", size: null, status: "IN_PROGRESS", fullName: "Marie Louis", company: null, phone: "+509 3700 0002", email: "marie@example.com", project: "Trouver 20 chaises pliantes", quantity: 20, message: null, logo: null, customerId: c2.id, internalNote: "Rappeler", createdAt: now(), updatedAt: now() },
   );
 

@@ -215,7 +215,7 @@ function Inner({ type, doc }: { type: DocumentType; doc: BillingDocument | null 
   if (!doc && orderId) {
     return (
       <>
-        <PageHeader title={`Nouveau ${DOC_TYPE[type].label.toLowerCase()}`} />
+        <PageHeader title={`${type === "QUOTE" ? "Nouveau" : "Nouvelle"} ${DOC_TYPE[type].label.toLowerCase()}`} />
         {order.error ? (
           <ErrorState message={order.error.message} onRetry={order.reload} />
         ) : !order.data ? (
@@ -260,7 +260,7 @@ function Inner({ type, doc }: { type: DocumentType; doc: BillingDocument | null 
   return (
     <>
       <PageHeader
-        title={doc ? `Modifier ${doc.number}` : `Nouveau ${DOC_TYPE[type].label.toLowerCase()}`}
+        title={doc ? `Modifier ${doc.number}` : `${type === "QUOTE" ? "Nouveau" : "Nouvelle"} ${DOC_TYPE[type].label.toLowerCase()}`}
         subtitle={locked ? "Document envoyé : seuls les notes, conditions et échéances sont modifiables." : undefined}
         actions={
           <>
