@@ -1,7 +1,12 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+// Set to "/admin" when the admin shares one origin with the storefront (scripts/single-service.js).
+const basePath = process.env.ADMIN_BASE_PATH || "";
+
 const nextConfig: NextConfig = {
+  basePath,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   reactStrictMode: true,
   outputFileTracingRoot: path.join(__dirname, "../.."),
   poweredByHeader: false,

@@ -123,7 +123,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col bg-ip-teal lg:flex">
         <div className="px-5 pt-5">
-          <Image src="/brand/logo-impact-pro-inverse.png" alt="Impact Pro" width={160} height={52} className="h-11 w-auto" />
+          <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-impact-pro-inverse.png`} alt="Impact Pro" width={160} height={52} className="h-11 w-auto" />
           <p className="mt-1 text-xs text-white/60">Administration</p>
         </div>
         {nav}
@@ -135,7 +135,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <button type="button" aria-label="Fermer le menu" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-ip-teal shadow-2xl">
             <div className="flex items-center justify-between px-5 pt-5">
-              <Image src="/brand/logo-impact-pro-inverse.png" alt="Impact Pro" width={160} height={52} className="h-10 w-auto" />
+              <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-impact-pro-inverse.png`} alt="Impact Pro" width={160} height={52} className="h-10 w-auto" />
               <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="rounded-lg p-1.5 text-white hover:bg-white/10">
                 <X className="size-5" />
               </button>

@@ -1,62 +1,35 @@
-# Render Blueprint — Impact Pro (API + storefront; Postgres on Supabase)
-# Deploy: Render dashboard → New → Blueprint → select this repo/branch. See docs/deploy-render.md.
+# Render Blueprint — Impact Pro: ONE web service (API + storefront + admin). See docs/deploy-render.md.
 # Database: Supabase Postgres (not created here). Use its *Session pooler* URL (port 5432, IPv4) as DATABASE_URL.
 
 services:
   - type: web
-    name: impact-pro-api
+    name: impact-pro
     runtime: node
-    plan: free            # free instances sleep after 15 min idle and have NO persistent disk (see docs)
+    plan: free            # sleeps after 15 min idle, 512 MB, NO persistent disk (see docs)
     rootDir: .
-    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @impact-pro/api build
-    startCommand: pnpm --filter @impact-pro/api start:prod
+    buildCommand: sh scripts/build-single.sh
+    startCommand: sh scripts/start-single.sh
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_VERSION
         value: 22
       - key: NODE_ENV
         value: production
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=360
       - key: DATABASE_URL
-        sync: false       # Supabase → Connect → Session pooler URL (postgres.<ref>@...pooler.supabase.com:5432)
+        sync: false       # Supabase → Connect → Session pooler URL
       - key: COOKIE_SECRET
         generateValue: true
-      - key: CORS_ORIGINS
-        value: https://impact-pro-storefront.onrender.com,https://impact-pro-admin.onrender.com   # change if Render assigns a different URL (e.g. custom domain)
       - key: AUTO_SEED
         value: "true"     # first deploy only: loads the catalog. Set to "false" afterwards.
       - key: ALLOW_DEMO_SEED
-        value: "true"     # explicit opt-in so the placeholder catalog can be seeded in this demo deployment
-      - key: UPLOAD_DIR
-        value: /tmp/uploads   # ephemeral! On a paid plan add a disk and point this to its mount path (e.g. /var/data/uploads)
-
-  - type: web
-    name: impact-pro-storefront
-    runtime: node
-    plan: free
-    rootDir: .
-    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @impact-pro/storefront build
-    startCommand: pnpm --filter @impact-pro/storefront start
-    envVars:
-      - key: NODE_VERSION
-        value: 22
-      - key: NEXT_PUBLIC_API_URL
-        value: https://impact-pro-api.onrender.com   # inlined at build time; change + redeploy if the API URL differs
-      - key: NEXT_PUBLIC_SITE_URL
-        value: https://impact-pro-storefront.onrender.com
+        value: "true"     # explicit opt-in for the placeholder catalog
+      - key: ADMIN_BOOTSTRAP_EMAIL
+        sync: false       # first admin account, created at startup
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        sync: false       # temporary: must be changed at first login
       - key: NEXT_PUBLIC_WHATSAPP_NUMBER
         sync: false
-
-  - type: web
-    name: impact-pro-admin
-    runtime: node
-    plan: free
-    rootDir: .
-    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @impact-pro/admin build
-    startCommand: pnpm --filter @impact-pro/admin start
-    envVars:
-      - key: NODE_VERSION
-        value: 22
-      - key: NODE_OPTIONS
-        value: --max-old-space-size=360   # free instances have 512 MB
-      - key: API_URL
-        value: https://impact-pro-api.onrender.com   # read at build time by the Next rewrites (/api/v1/auth|admin|uploads → API)
+      - key: UPLOAD_DIR
+        value: /tmp/uploads   # ephemeral! On a paid plan add a disk and point this to its mount path

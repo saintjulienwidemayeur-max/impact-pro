@@ -179,7 +179,8 @@ export function apiBaseUrl(): string {
 /** Resolves a URL returned by the API (absolute, or relative to the API origin). */
 export function resolveApiUrl(url: string): string {
   if (/^https?:\/\//i.test(url) || url.startsWith("data:") || url.startsWith("blob:")) return url;
-  const base = typeof window === "undefined" ? apiBaseUrl() : (process.env.NEXT_PUBLIC_API_URL || DEFAULT_API).replace(/\/$/, "");
+  // Browser-facing: the public base, also when rendering on the server (API_URL may be an internal address).
+  const base = (process.env.NEXT_PUBLIC_API_URL || (typeof window === "undefined" ? apiBaseUrl() : DEFAULT_API)).replace(/\/$/, "");
   return `${base}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 

@@ -26,10 +26,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
   icons: {
     icon: [
-      { url: "/brand/icon-ip-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/brand/icon-ip-192.png", sizes: "192x192", type: "image/png" },
+      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/icon-ip-32.png`, sizes: "32x32", type: "image/png" },
+      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/icon-ip-192.png`, sizes: "192x192", type: "image/png" },
     ],
-    apple: "/brand/icon-ip-192.png",
+    apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/icon-ip-192.png`,
   },
 };
 

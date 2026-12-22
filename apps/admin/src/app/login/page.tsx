@@ -43,7 +43,7 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-dvh place-items-center bg-gradient-to-br from-ip-teal to-ip-deep p-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-        <Image src="/brand/logo-impact-pro.png" alt="Impact Pro" width={190} height={60} priority className="mx-auto h-14 w-auto" />
+        <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/logo-impact-pro.png`} alt="Impact Pro" width={190} height={60} priority className="mx-auto h-14 w-auto" />
         <h1 className="mt-5 text-center font-heading text-2xl font-bold">Administration</h1>
         <p className="mt-1 text-center text-sm text-ip-muted">Espace réservé à l&apos;équipe Impact Pro.</p>
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
