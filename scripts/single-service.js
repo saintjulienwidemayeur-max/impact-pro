@@ -28,6 +28,22 @@ async function nextHandler(name) {
   return instance.getRequestHandler();
 }
 
+/**
+ * Render's free instance sleeps after 15 minutes without incoming requests: the app calls its own public address every
+ * 5 minutes (through Render's router, so it counts). Set KEEP_AWAKE=false to let it sleep.
+ */
+function keepAwake() {
+  if (!process.env.RENDER_EXTERNAL_URL || process.env.KEEP_AWAKE === 'false') return;
+  setInterval(async () => {
+    try {
+      const res = await fetch(`${publicUrl}/api/v1/health`, { signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) console.warn(`Keep-awake ping: HTTP ${res.status}`);
+    } catch (err) {
+      console.warn(`Keep-awake ping failed: ${err.message}`);
+    }
+  }, 5 * 60_000).unref();
+}
+
 async function main() {
   const api = from('api');
   api('reflect-metadata');
@@ -49,6 +65,8 @@ async function main() {
       return (isAdmin(url) ? admin : storefront)(req, res);
     })
     .listen(port, () => console.log(`Impact Pro single service on :${port} (public URL ${publicUrl})`));
+
+  keepAwake();
 }
 
 main().catch((err) => {
