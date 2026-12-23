@@ -27,12 +27,6 @@ export function PaymentLogos({ className }: { className?: string }) {
         <Landmark className="size-4 text-ip-teal" aria-hidden="true" />
         Virement
       </li>
-      <li className={`${tile} text-xs font-bold text-ip-ink`} title="Dépôt bancaire">
-        Dépôt
-      </li>
-      <li className={`${tile} text-xs font-bold text-ip-ink`} title="Dépôt Retirel">
-        Dépôt Retirel
-      </li>
     </ul>
   );
 }

@@ -257,7 +257,7 @@ export function CheckoutForm() {
           {pending ? (stage === "previews" ? "Préparation de vos aperçus…" : "Envoi…") : "Envoyer ma demande de proforma"}
         </Button>
         <p className="text-xs text-ip-muted">
-          Aucun paiement maintenant : nous vous envoyons la maquette et une proforma, puis vous payez par carte, Zelle, virement bancaire ou Dépôt Retirel.
+          Aucun paiement maintenant : nous vous envoyons la maquette et une proforma, puis vous payez par carte, Zelle ou virement bancaire.
         </p>
         <PaymentLogos className="flex flex-wrap gap-2" />
       </aside>

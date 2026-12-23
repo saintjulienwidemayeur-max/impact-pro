@@ -431,7 +431,7 @@ export default function HomePage() {
               icon: Store,
               title: "Petites entreprises & indépendants",
               text: "Une boutique, une association, un projet perso ? Commencez petit, en ligne, et faites grandir votre marque avec nous.",
-              points: ["Petites quantités", "Studio en ligne avec aperçu", "Proforma rapide sous 24 h", "Carte, Zelle, virement ou Dépôt Retirel"],
+              points: ["Petites quantités", "Studio en ligne avec aperçu", "Proforma rapide sous 24 h", "Carte, Zelle ou virement"],
               cta: { label: "Personnaliser un article", href: "/personnaliser" },
             },
           ].map((a) => (

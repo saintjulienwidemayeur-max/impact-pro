@@ -189,9 +189,9 @@ export class RecordPaymentDto {
   @Matches(MONEY, { message: 'amount must be a positive amount with at most 2 decimals' })
   amount!: string;
 
-  @ApiProperty({ enum: PaymentMethod, description: 'MONCASH and NATCASH are no longer accepted (kept in the enum for history).' })
+  @ApiProperty({ enum: PaymentMethod, description: 'MONCASH, NATCASH and DEPOT_RETIREL are not accepted (kept in the enum for history).' })
   @IsEnum(PaymentMethod)
-  @IsIn(['CASH', 'BANK_TRANSFER', 'ZELLE', 'DEPOT_RETIREL', 'CARD', 'CHECK', 'OTHER'], { message: 'method must be one of CASH, BANK_TRANSFER, ZELLE, DEPOT_RETIREL, CARD, CHECK, OTHER' })
+  @IsIn(['CASH', 'BANK_TRANSFER', 'ZELLE', 'CARD', 'CHECK', 'OTHER'], { message: 'method must be one of CASH, BANK_TRANSFER, ZELLE, CARD, CHECK, OTHER' })
   method!: PaymentMethod;
   @ApiPropertyOptional({ example: '2026-11-27' }) @IsOptional() @IsISO8601({ strict: true }) paidAt?: string;
   @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(120) reference?: string | null;
