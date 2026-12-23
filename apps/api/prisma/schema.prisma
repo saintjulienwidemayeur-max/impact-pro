@@ -925,3 +925,10 @@ model PushKeys {
   publicKey  String
   privateKey String
 }
+
+/// Bytes of an uploaded file (customer logo, artwork, preview) when no S3 storage is configured.
+model StoredObject {
+  key       String   @id
+  content   Bytes
+  createdAt DateTime @default(now())
+}

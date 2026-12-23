@@ -478,7 +478,7 @@ describe('Customizer v2: artwork uploads, design elements, area pricing (e2e)', 
       const old = await prisma.upload.create({
         data: {
           storageKey: `artwork/${randomUUID()}`,
-          storageDriver: 'local',
+          storageDriver: 'db',
           originalName: 'vieux.png',
           mimeType: 'image/png',
           size: 10,

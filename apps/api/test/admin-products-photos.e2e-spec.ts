@@ -39,6 +39,13 @@ describe('Admin products: categories, photos, delete (e2e)', () => {
     await app.close();
   });
 
+  it('keeps a customer logo in the database', async () => {
+    const up = await request(server()).post('/api/v1/uploads/logos').attach('file', PNG, 'logo.png').expect(201);
+    expect(await prisma.storedObject.count({ where: { key: `logos/${up.body.data.id}` } })).toBe(1);
+    const got = await request(server()).get(up.body.data.url).expect(200);
+    expect(Buffer.from(got.body).equals(PNG)).toBe(true);
+  });
+
   it('creates a category and a product, adds and removes photos, then deletes the product', async () => {
     const category = (await call('post', '/categories').send({ name: `Catégorie ${suffix}` }).expect(201)).body.data;
     expect(category.slug).toBe(`categorie-${suffix}`);

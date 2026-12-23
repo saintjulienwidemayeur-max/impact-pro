@@ -345,7 +345,7 @@ describe('Uploads, catalog & custom orders (e2e)', () => {
       const old = await prisma.upload.create({
         data: {
           storageKey: `logos/${randomUUID()}`,
-          storageDriver: 'local',
+          storageDriver: 'db',
           originalName: 'vieux.png',
           mimeType: 'image/png',
           size: 10,

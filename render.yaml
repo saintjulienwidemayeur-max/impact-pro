@@ -38,4 +38,4 @@ services:
       - key: NEXT_PUBLIC_WHATSAPP_NUMBER
         sync: false
       - key: UPLOAD_DIR
-        value: /tmp/uploads   # ephemeral! On a paid plan add a disk and point this to its mount path
+        value: /tmp/uploads   # only read for files written by older versions; uploads go to the database

@@ -17,7 +17,7 @@ Local check: `sh scripts/build-single.sh` then `sh scripts/start-single.sh` (nee
 
 ## Limits of the free plan (read before going live)
 - Free web services sleep after ~15 min idle (first request takes ~30–60 s).
-- **No persistent disk**: uploaded logos in `/tmp/uploads` are lost on every restart/redeploy. For real customers use a paid instance with a **Disk** (set `UPLOAD_DIR` to its mount path) or S3-compatible storage (Cloudflare R2, Backblaze B2, AWS S3) via `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (the S3 path is implemented but not yet tested against a real bucket).
+- **No persistent disk**: uploads (logos, artwork, previews, product photos) are stored in Postgres, so they survive redeploys. Watch the database size; S3-compatible storage (`S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, not yet tested against a real bucket) takes over customer uploads when set.
 - Use Supabase backups (paid plans) or scheduled dumps for production data.
 
 ## Custom domain
