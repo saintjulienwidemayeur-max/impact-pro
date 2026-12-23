@@ -79,7 +79,19 @@ export class MailService {
     for (const box of await this.mailboxes()) await this.brevo.createSender(box.name, box.address);
     const url = `${publicUrl.replace(/\/$/, '')}/api/v1/mail/webhooks/brevo?token=${encodeURIComponent(this.env.MAIL_INBOUND_TOKEN)}`;
     await this.brevo.ensureInboundWebhook(this.inboundDomain, url);
-    return { domain: this.inboundDomain };
+    const domains = [this.inboundDomain];
+    // The public domain itself (contact@MAIL_DOMAIN). Brevo may refuse it: answers on the subdomain must keep working.
+    let refused: string | null = null;
+    const publicDomain = this.env.MAIL_DOMAIN!;
+    if (publicDomain !== this.inboundDomain) {
+      try {
+        await this.brevo.ensureInboundWebhook(publicDomain, `${url}&d=public`);
+        domains.push(publicDomain);
+      } catch (e) {
+        refused = (e as Error).message;
+      }
+    }
+    return { domains, refused };
   }
 
   async status() {
@@ -324,6 +336,8 @@ export class MailService {
   private async store(mail: InboundMail): Promise<boolean> {
     const providerId = `in:${mail.key ?? `${mail.from.address}|${mail.sentAt?.toISOString()}|${mail.subject}`}`;
     if (await this.prisma.mailMessage.findUnique({ where: { providerId }, select: { id: true } })) return false;
+    // One e-mail written to both domains is posted twice.
+    if (mail.messageId && (await this.prisma.mailMessage.findFirst({ where: { messageId: mail.messageId, direction: MailDirection.IN }, select: { id: true } }))) return false;
 
     const boxes = await this.mailboxes();
     const box =

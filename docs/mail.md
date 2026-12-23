@@ -18,7 +18,7 @@ Page : `/admin/messagerie`. Même principe que la boîte « TOP Mail ».
 3. Ajouter `BREVO_API_KEY` au service, puis dans l'admin : Messagerie → « Boîtes et signatures » → « Activer la réception » (crée l'expéditeur et le webhook dans Brevo).
 4. Test : envoyer un e-mail à `contact@reply.impactproonline.com`, répondre depuis l'admin, répondre à la réponse.
 
-Pour recevoir aussi ce qui est écrit à `contact@impactproonline.com`, transférer cette adresse vers `contact@reply.impactproonline.com` chez le registraire.
+Pour recevoir aussi ce qui est écrit à `contact@impactproonline.com` : les deux mêmes `MX` sur le domaine principal (`@`), seulement s’il n’a aucun autre service e-mail, puis « Activer la réception » à nouveau.
 
 ## Limites
 - Instance gratuite : elle dort ; Brevo réessaie le webhook, un message peut arriver avec du retard.

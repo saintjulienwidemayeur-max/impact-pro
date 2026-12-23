@@ -108,6 +108,12 @@ describe('Mailbox (e2e)', () => {
     expect(again.thread).toHaveLength(2);
   });
 
+  it('stores mail written to the public address, once even when posted twice', async () => {
+    const mail = { MessageId: `<root-${suffix}@client.example>`, To: [{ Address: `contact@${domain}` }], Attachments: [] };
+    expect((await inbound({ ...mail, Uuid: [`r1-${suffix}`] })).body.data).toEqual({ imported: 1 });
+    expect((await inbound({ ...mail, Uuid: [`r2-${suffix}`] })).body.data).toEqual({ imported: 0 });
+  });
+
   it('stars, archives, trashes and deletes; a deleted message is not imported again', async () => {
     const rows = (await call('get', '/messages?folder=INBOX')).body.data as { id: string }[];
     const first = rows[rows.length - 1].id;
@@ -125,6 +131,8 @@ describe('Mailbox (e2e)', () => {
     await call('post', '/activate').expect(200);
     expect(hooks[0]).toContain(`reply.${domain} http`);
     expect(hooks[0]).toContain(`/api/v1/mail/webhooks/brevo?token=${TOKEN}`);
+    expect(hooks[1]).toContain(`${domain} http`);
+    expect(hooks[1]).toContain('&d=public');
   });
 
   it('creates another mailbox', async () => {

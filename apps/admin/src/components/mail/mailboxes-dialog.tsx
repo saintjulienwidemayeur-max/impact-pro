@@ -24,8 +24,9 @@ export function MailboxesDialog({ mailboxes, onClose, onSaved }: { mailboxes: Ma
 
   const activate = async () => {
     try {
-      const { domain } = await post<{ domain: string }>("/admin/mail/activate");
-      toast.success(`Réception activée pour ${domain}.`);
+      const { domains, refused } = await post<{ domains: string[]; refused: string | null }>("/admin/mail/activate");
+      toast.success(`Réception activée pour ${domains.join(" et ")}.`);
+      if (refused) toast.error(`Le domaine principal n'est pas activé. ${refused}`, { duration: 30_000 });
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Action impossible.");
     }
@@ -59,7 +60,7 @@ export function MailboxesDialog({ mailboxes, onClose, onSaved }: { mailboxes: Ma
         ))}
       </ul>
       <div className="mb-4 rounded-xl bg-ip-mist p-3 text-sm">
-        <p className="mb-2">Quand le domaine est prêt chez Brevo et GoDaddy, activez la réception (une seule fois).</p>
+        <p className="mb-2">Quand le domaine est prêt chez Brevo et GoDaddy, activez la réception (à refaire sans risque).</p>
         <Button variant="outline" size="sm" onClick={activate}>
           Activer la réception
         </Button>
