@@ -1,3 +1,4 @@
+import { PushService } from './push.service';
 import { Module } from '@nestjs/common';
 import { StaffGuard } from '../admin/staff.guard';
 import { AuthModule } from '../auth/auth.module';
@@ -10,7 +11,7 @@ import { BrevoClient } from './brevo.client';
 @Module({
   imports: [AuthModule],
   controllers: [AdminMailController, MailWebhookController],
-  providers: [MailService, BrevoClient, MailDocumentMailer, StaffGuard],
+  providers: [PushService, MailService, BrevoClient, MailDocumentMailer, StaffGuard],
   exports: [MailService, MailDocumentMailer],
 })
 export class MailModule {}

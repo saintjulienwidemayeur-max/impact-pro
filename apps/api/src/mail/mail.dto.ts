@@ -38,3 +38,13 @@ export class MailboxDto {
   @IsOptional() @Matches(/^[a-z0-9]+([._-][a-z0-9]+)*$/i, { message: 'Lettres, chiffres, point, tiret (ex. : ventes)' }) @MaxLength(64) localPart?: string;
   @IsOptional() @IsString() @MaxLength(1000) signature?: string;
 }
+
+export class PushSubscribeDto {
+  @Matches(/^https:\/\//) @MaxLength(1000) endpoint!: string;
+  @IsString() @MaxLength(200) p256dh!: string;
+  @IsString() @MaxLength(100) auth!: string;
+}
+
+export class PushUnsubscribeDto {
+  @IsString() @MaxLength(1000) endpoint!: string;
+}

@@ -11,7 +11,7 @@ import { DesignPreview } from "./studio/design-preview";
 import { FinalPreviewDialog } from "./studio/final-preview-dialog";
 import { ElementEditor } from "./studio/element-editor";
 import { ElementUploader } from "./studio/element-uploader";
-import { isPhotoMode, previewFor, productPhotos } from "@/config/product-media";
+import { isPhotoMode, previewFor, productPhotos, uploadedPhotos } from "@/config/product-media";
 import type { Placement, Product } from "@/lib/api";
 import { resolveApiUrl } from "@/lib/api";
 import {
@@ -105,7 +105,7 @@ export function Customizer({ product }: { product: Product }) {
   const zoneDef = caps.zones.find((z) => z.placement === zone) ?? caps.zones[0];
   const zoneElements = elements.filter((e) => e.placement === zone);
   const selected = zoneElements.find((e) => e.id === selectedId) ?? null;
-  const preview = previewFor(product.slug, zone, color, size);
+  const preview = previewFor(product.slug, zone, color, size, uploadedPhotos(product)[0]);
   // phone cases: the customer sends a photo that fills the whole back of the case
   const photoMode = isPhotoMode(product.slug);
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 import { Gate } from "@/components/gate";
+import { AppBar } from "@/components/mail/app-bar";
 import { Composer } from "@/components/mail/composer";
 import { MailboxesDialog } from "@/components/mail/mailboxes-dialog";
 import type { MailDetail, MailRow, MailStatus } from "@/components/mail/types";
@@ -164,6 +165,7 @@ function Mailbox({ status, reloadStatus }: { status: MailStatus; reloadStatus: (
 
   return (
     <div data-testid="mail-configured">
+      <AppBar />
       {!status.receiving && (
         <Card className="mb-4 border-ip-sun text-sm">La réception n&apos;est pas encore activée : ajoutez MAIL_INBOUND_TOKEN et le webhook Brevo (docs/mail.md).</Card>
       )}
@@ -190,7 +192,7 @@ function Mailbox({ status, reloadStatus }: { status: MailStatus; reloadStatus: (
         </Button>
         {can("users.manage") && (
           <Button variant="ghost" size="sm" onClick={() => setManaging(true)}>
-            Boîtes et signatures
+            Nouvelle adresse / signatures
           </Button>
         )}
       </div>

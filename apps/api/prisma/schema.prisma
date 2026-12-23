@@ -192,6 +192,7 @@ model Product {
   colorsRequired   Boolean            @default(false)
   sizesRequired    Boolean            @default(false)
   customOrderItems CustomOrderItem[]
+  photos           ProductPhoto[]
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
   category         Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
@@ -891,4 +892,36 @@ model MailAttachment {
   createdAt   DateTime    @default(now())
 
   @@index([mailId])
+}
+
+/// Product photo uploaded in the back-office. Kept in the database: the web service has no persistent disk.
+model ProductPhoto {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mimeType  String
+  size      Int
+  content   Bytes
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+/// A phone / tablet / computer that asked to be notified of new e-mails.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Web Push identity of this installation (one row, generated on first use).
+model PushKeys {
+  id         Int    @id @default(1)
+  publicKey  String
+  privateKey String
 }

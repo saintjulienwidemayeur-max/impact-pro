@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
       { source: "/api/v1/auth/:path*", destination: `${api}/api/v1/auth/:path*` },
       { source: "/api/v1/me/:path*", destination: `${api}/api/v1/me/:path*` },
       { source: "/api/v1/custom-orders", destination: `${api}/api/v1/custom-orders` },
+      { source: "/api/v1/catalog/photos/:path*", destination: `${api}/api/v1/catalog/photos/:path*` },
     ];
   },
   async headers() {

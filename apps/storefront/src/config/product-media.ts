@@ -259,8 +259,20 @@ function normalize(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
+/** Photos added in the back-office (`/api/v1/catalog/photos/{id}?w=…&h=…`): they replace the built-in ones. */
+export function uploadedPhotos(product: Pick<Product, "name" | "images">): Photo[] {
+  return (product.images ?? []).flatMap((img) => {
+    const url = typeof img === "string" ? img : img.url;
+    if (!url.startsWith("/api/v1/catalog/photos/")) return [];
+    const query = new URLSearchParams(url.split("?")[1]);
+    return [{ src: url, alt: product.name, width: Number(query.get("w")) || 1200, height: Number(query.get("h")) || 1200 }];
+  });
+}
+
 /** Gallery photos for a product: local brand photography first, then images provided by the API. */
 export function productPhotos(product: Pick<Product, "slug" | "name" | "images">): Photo[] {
+  const uploaded = uploadedPhotos(product);
+  if (uploaded.length) return uploaded;
   const local = media[product.slug]?.gallery ?? [];
   if (local.length) return local;
   return (product.images ?? [])
@@ -308,8 +320,10 @@ export function isPhotoMode(slug: string): boolean {
  * Photo + print area for a product / zone / color. Zones without a dedicated photo fall back to the base photo and
  * its main print area (flagged `indicative`); products without any photo get a plain print-area frame.
  */
-export function previewFor(slug: string, placement: Placement, color?: string, size?: string): Preview {
+export function previewFor(slug: string, placement: Placement, color?: string, size?: string, uploaded?: Photo): Preview {
   const m = media[slug];
+  // Products created in the back-office: their first photo, with a centred print area (indicative only).
+  if (!m && uploaded) return { photo: uploaded, area: { cx: 0.5, cy: 0.5, w: 0.5, h: 0.5, rot: 0, patch: null }, indicative: true };
   if (!m) return plainPreview(slug, placement);
   // size-specific photo (phone model → case template with the matching camera island)
   const bySize = size ? m.sizePreviews?.[normalize(size)] ?? templatePreview(slug, m, size) : undefined;
@@ -362,12 +376,12 @@ export function showcasePhoto(slug: string): Photo | null {
 
 /** Card / list image: showcase first, then the main photo (which already carries a design for most products). */
 export function showcaseFor(product: Pick<Product, "slug" | "name" | "images">): Photo | null {
-  return showcasePhoto(product.slug) ?? primaryPhoto(product);
+  return uploadedPhotos(product)[0] ?? showcasePhoto(product.slug) ?? primaryPhoto(product);
 }
 
 /** Product page gallery: showcase first, then the regular photos. */
 export function showcaseGallery(product: Pick<Product, "slug" | "name" | "images">): Photo[] {
-  const s = showcasePhoto(product.slug);
+  const s = uploadedPhotos(product).length ? null : showcasePhoto(product.slug);
   const g = productPhotos(product);
   return s ? [s, ...g] : g;
 }

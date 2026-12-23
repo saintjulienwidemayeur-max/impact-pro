@@ -67,6 +67,7 @@ class ProductFieldsDto {
 }
 
 export class UpdateProductDto extends ProductFieldsDto {
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(60) categoryId?: string;
   @IsOptional() @Transform(trim) @IsString() @MinLength(2) @MaxLength(160) name?: string;
   @IsOptional() @Matches(MONEY, { message: 'basePrice must be a decimal with at most 2 digits' }) basePrice?: string;
 }
@@ -85,4 +86,8 @@ export class CreateProductDto extends ProductFieldsDto {
 
   @Matches(MONEY, { message: 'basePrice must be a decimal with at most 2 digits' })
   basePrice!: string;
+}
+
+export class CreateCategoryDto {
+  @Transform(trim) @IsString() @MinLength(2) @MaxLength(60) name!: string;
 }

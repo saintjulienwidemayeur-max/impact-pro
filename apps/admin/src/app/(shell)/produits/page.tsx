@@ -4,6 +4,9 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { Gate } from "@/components/gate";
+import { NewProductDialog } from "@/components/products/new-product-dialog";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth";
 import { Input, Select } from "@/components/ui/field";
 import { Badge, EmptyState, ErrorState, PageHeader, Pagination, TableSkeleton, TableWrap, Td, Th } from "@/components/ui/kit";
 import { money } from "@/lib/format";
@@ -25,6 +28,8 @@ export default function ProductsPage() {
 }
 
 function Inner() {
+  const { can } = useAuth();
+  const [creating, setCreating] = React.useState(false);
   const [q, setQ] = React.useState("");
   const [status, setStatus] = React.useState("");
   const [page, setPage] = React.useState(1);
@@ -34,7 +39,16 @@ function Inner() {
 
   return (
     <>
-      <PageHeader title="Produits & prix" subtitle="Prix de base, paliers de quantité et statut de chaque produit." />
+      <PageHeader title="Produits & prix" subtitle="Ajoutez, modifiez ou retirez les produits de la boutique."
+        actions={
+          can("products.write") && (
+            <Button variant="teal" onClick={() => setCreating(true)} data-testid="product-new">
+              Ajouter un produit
+            </Button>
+          )
+        }
+      />
+      {creating && <NewProductDialog onClose={() => setCreating(false)} />}
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_12rem]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ip-muted" aria-hidden="true" />

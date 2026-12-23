@@ -7,6 +7,7 @@ import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { BrevoClient } from './brevo.client';
+import { PushService } from './push.service';
 import { parseInbound, type InboundMail } from './inbound';
 import type { DraftDto, FlagsDto, ListMailQuery, MailboxDto } from './mail.dto';
 
@@ -26,6 +27,7 @@ export class MailService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly brevo: BrevoClient,
+    private readonly push: PushService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -387,6 +389,8 @@ export class MailService {
       throw e;
     }
     this.logger.log('Inbound e-mail stored');
+    // Not awaited: Brevo must get its answer quickly.
+    void this.push.notify({ title: mail.from.name || mail.from.address, body: mail.subject || '(sans objet)' });
     return true;
   }
 }

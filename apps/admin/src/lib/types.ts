@@ -271,7 +271,14 @@ export interface AdminProduct {
   artworkRequired: boolean;
   customSize?: Record<string, number> | null;
   priceTiers: { minQty: number; unitPrice: string }[];
+  images: string[];
   updatedAt: string;
+}
+
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
 }
 
 export interface StaffUser {

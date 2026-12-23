@@ -14,7 +14,7 @@ import { AdminDashboardService } from './dashboard/admin-dashboard.service';
 import { AdminOrdersController } from './orders/admin-orders.controller';
 import { AdminOrdersService } from './orders/admin-orders.service';
 import { BILLING_STATS } from './ports/billing-stats.port';
-import { AdminProductsController } from './products/admin-products.controller';
+import { AdminCategoriesController, AdminProductsController } from './products/admin-products.controller';
 import { AdminProductsService } from './products/admin-products.service';
 import { StaffGuard } from './staff.guard';
 import { AdminUsersController } from './users/admin-users.controller';
@@ -28,6 +28,7 @@ import { AdminUsersService } from './users/admin-users.service';
     AdminOrdersController,
     AdminCustomersController,
     AdminProductsController,
+    AdminCategoriesController,
     AdminUsersController,
     AdminAuditController,
   ],

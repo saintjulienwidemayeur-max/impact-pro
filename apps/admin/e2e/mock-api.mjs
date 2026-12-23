@@ -400,6 +400,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // --- products ---
+    if (route === "/admin/categories" && method === "GET") return ok(res, [...new Map(S.products.map((p) => [p.category.id, p.category])).values()]);
     if (route === "/admin/products" && method === "GET") {
       if (!need("products.read")) return;
       const term = (q.get("q") ?? "").toLowerCase();

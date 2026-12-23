@@ -1,6 +1,8 @@
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Prisma, type PricingMode, type PrintPlacement, type ProductStatus } from '@prisma/client';
 import { parseCustomSize, type CustomSizeConfig } from '../../catalog/placements';
+import { imageSize } from 'image-size';
+import { detectLogoType } from '../../uploads/file-signature';
 import { AuditService } from '../../common/audit.service';
 import { money } from '../../common/money';
 import { pageMeta, parseSort, skipTake } from '../../common/pagination';
@@ -34,6 +36,7 @@ export interface AdminProduct {
   artworkRequired: boolean;
   customSize: CustomSizeConfig | null;
   priceTiers: { minQty: number; unitPrice: string }[];
+  images: string[];
   updatedAt: string;
 }
 
@@ -47,6 +50,8 @@ const include = {
   },
 } satisfies Prisma.ProductInclude;
 type Row = Prisma.ProductGetPayload<{ include: typeof include }>;
+
+export const PHOTO_PREFIX = '/api/v1/catalog/photos/';
 
 const notFound = () => new NotFoundException({ code: 'PRODUCT_NOT_FOUND', message: 'Product not found' });
 const invalid = (field: string, message: string) =>
@@ -106,6 +111,7 @@ export class AdminProductsService {
       artworkRequired: p.artworkRequired,
       customSize: parseCustomSize(p.customSize),
       priceTiers: (v?.priceTiers ?? []).map((t) => ({ minQty: t.minQty, unitPrice: money(t.unitPrice) })),
+      images: p.images,
       updatedAt: p.updatedAt.toISOString(),
     };
   }
@@ -200,6 +206,8 @@ export class AdminProductsService {
     if (dto.priceTiers) validateTiers(dto.priceTiers);
     const customSize = validateCustomSize(dto.customSize);
 
+    if (dto.categoryId && !(await this.prisma.category.findUnique({ where: { id: dto.categoryId }, select: { id: true } }))) throw invalid('categoryId', 'Unknown category');
+
     const data: Prisma.ProductUpdateInput = {};
     const changed: string[] = [];
     const set = <K extends keyof Prisma.ProductUpdateInput>(key: K, value: Prisma.ProductUpdateInput[K], label: string) => {
@@ -207,6 +215,7 @@ export class AdminProductsService {
       changed.push(label);
     };
     if (dto.name !== undefined) set('name', dto.name, 'name');
+    if (dto.categoryId) set('category', { connect: { id: dto.categoryId } }, 'category');
     if (dto.description !== undefined) set('description', dto.description, 'description');
     if (dto.status !== undefined) set('status', dto.status, 'status');
     if (dto.compareAtPrice !== undefined) set('compareAtPrice', dto.compareAtPrice === null ? null : new Prisma.Decimal(dto.compareAtPrice), 'compareAtPrice');
@@ -256,6 +265,72 @@ export class AdminProductsService {
         tx,
       );
     });
+    return this.detail(id);
+  }
+
+  // ---------------- delete, categories, photos ----------------
+
+  async remove(id: string, actor: AdminActor): Promise<void> {
+    const p = await this.prisma.product.findUnique({ where: { id }, select: { slug: true, _count: { select: { customOrderItems: true } } } });
+    if (!p) throw notFound();
+    const used = new ConflictException({ code: 'CONFLICT', message: 'Ce produit figure dans des commandes ou le stock : archivez-le plutôt (il disparaît de la boutique).' });
+    if (p._count.customOrderItems) throw used;
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.product.delete({ where: { id } });
+        await this.audit.record(actor, { action: 'product.delete', entityType: 'Product', entityId: id, metadata: { slug: p.slug } }, tx);
+      });
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') throw used;
+      throw e;
+    }
+  }
+
+  categories() {
+    return this.prisma.category.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, slug: true, name: true } });
+  }
+
+  async createCategory(name: string, actor: AdminActor) {
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!slug) throw invalid('name', 'Nom invalide');
+    if (await this.prisma.category.findUnique({ where: { slug } })) throw new ConflictException({ code: 'CONFLICT', message: 'Cette catégorie existe déjà' });
+    const c = await this.prisma.category.create({ data: { name, slug, sortOrder: 100 }, select: { id: true, slug: true, name: true } });
+    await this.audit.record(actor, { action: 'category.create', entityType: 'Category', entityId: c.id, metadata: { slug } });
+    return c;
+  }
+
+  async addPhoto(id: string, file: { buffer: Buffer } | undefined, actor: AdminActor): Promise<AdminProduct> {
+    const p = await this.prisma.product.findUnique({ where: { id }, select: { images: true } });
+    if (!p) throw notFound();
+    const mimeType = file?.buffer.length ? detectLogoType(file.buffer) : null;
+    if (!file || !mimeType || mimeType === 'application/pdf') throw invalid('file', 'Photo PNG, JPEG ou WEBP requise');
+    if (p.images.filter((u) => u.startsWith(PHOTO_PREFIX)).length >= 10) throw invalid('file', '10 photos au maximum');
+    let size: { width?: number; height?: number };
+    try {
+      size = imageSize(file.buffer);
+    } catch {
+      throw invalid('file', 'Image illisible');
+    }
+    const photo = await this.prisma.productPhoto.create({
+      data: { productId: id, mimeType, size: file.buffer.length, content: Uint8Array.from(file.buffer) },
+      select: { id: true },
+    });
+    // The dimensions travel in the path: the storefront needs the aspect ratio.
+    const url = `${PHOTO_PREFIX}${photo.id}?w=${size.width ?? 1200}&h=${size.height ?? 1200}`;
+    await this.prisma.product.update({ where: { id }, data: { images: { push: url } } });
+    await this.audit.record(actor, { action: 'product.photo.add', entityType: 'Product', entityId: id });
+    return this.detail(id);
+  }
+
+  /** `primary` moves the photo first; otherwise it is removed. */
+  async changePhoto(id: string, photoId: string, primary: boolean, actor: AdminActor): Promise<AdminProduct> {
+    const p = await this.prisma.product.findUnique({ where: { id }, select: { images: true } });
+    const url = p?.images.find((u) => u.startsWith(`${PHOTO_PREFIX}${photoId}?`));
+    if (!p || !url) throw notFound();
+    const rest = p.images.filter((u) => u !== url);
+    await this.prisma.product.update({ where: { id }, data: { images: primary ? [url, ...rest] : rest } });
+    if (!primary) await this.prisma.productPhoto.deleteMany({ where: { id: photoId, productId: id } });
+    await this.audit.record(actor, { action: primary ? 'product.photo.primary' : 'product.photo.delete', entityType: 'Product', entityId: id });
     return this.detail(id);
   }
 }

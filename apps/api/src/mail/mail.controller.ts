@@ -1,3 +1,5 @@
+import type { AuthContext } from '../auth/auth.types';
+import { CurrentAuth } from '../auth/current-auth.decorator';
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Req, Res, UnprocessableEntityException, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
@@ -7,7 +9,8 @@ import { memoryStorage } from 'multer';
 import { RequirePermission, StaffGuard } from '../admin/staff.guard';
 import { OriginGuard } from '../auth/guards';
 import type { AuthedRequest } from '../auth/auth.types';
-import { DraftDto, FlagsDto, ListMailQuery, MailboxDto } from './mail.dto';
+import { DraftDto, FlagsDto, ListMailQuery, MailboxDto, PushSubscribeDto, PushUnsubscribeDto } from './mail.dto';
+import { PushService } from './push.service';
 import { MailService, MAX_ATTACHMENT_BYTES } from './mail.service';
 
 @ApiTags('admin-mail')
@@ -15,7 +18,30 @@ import { MailService, MAX_ATTACHMENT_BYTES } from './mail.service';
 @UseGuards(OriginGuard, StaffGuard)
 @SkipThrottle()
 export class AdminMailController {
-  constructor(private readonly mail: MailService) {}
+  constructor(
+    private readonly mail: MailService,
+    private readonly push: PushService,
+  ) {}
+
+  @Get('push/key')
+  @RequirePermission('mail.read')
+  async pushKey() {
+    return { publicKey: (await this.push.keys()).publicKey };
+  }
+
+  @Post('push/subscribe')
+  @HttpCode(204)
+  @RequirePermission('mail.read')
+  async subscribe(@Body() dto: PushSubscribeDto, @CurrentAuth() auth: AuthContext) {
+    await this.push.subscribe(auth.user.id, dto);
+  }
+
+  @Post('push/unsubscribe')
+  @HttpCode(204)
+  @RequirePermission('mail.read')
+  async unsubscribe(@Body() dto: PushUnsubscribeDto, @CurrentAuth() auth: AuthContext) {
+    await this.push.unsubscribe(auth.user.id, dto.endpoint);
+  }
 
   @Get('status')
   @RequirePermission('mail.read')

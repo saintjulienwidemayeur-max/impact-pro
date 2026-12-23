@@ -2,15 +2,17 @@
 
 import { ArrowLeft, Loader2, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Gate } from "@/components/gate";
+import { CategorySelect } from "@/components/products/category-select";
+import { PhotosCard } from "@/components/products/photos-card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { Card, ErrorState, PageHeader, Skeleton } from "@/components/ui/kit";
-import { ApiError, patch } from "@/lib/api";
+import { Card, ConfirmDialog, ErrorState, PageHeader, Skeleton } from "@/components/ui/kit";
+import { api, ApiError, patch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
 import type { AdminProduct } from "@/lib/types";
@@ -53,6 +55,20 @@ function Form({ product, onSaved }: { product: AdminProduct; onSaved: () => void
   const [sizesRequired, setSizesRequired] = React.useState(product.sizesRequired);
   const [errors, setErrors] = React.useState<string[]>([]);
   const [busy, setBusy] = React.useState(false);
+  const router = useRouter();
+  const [categoryId, setCategoryId] = React.useState(product.category.id);
+  const [confirm, setConfirm] = React.useState(false);
+
+  async function remove() {
+    try {
+      await api(`/admin/products/${product.id}`, { method: "DELETE" });
+      toast.success("Produit supprimé.");
+      router.push("/produits");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Suppression impossible.");
+      setConfirm(false);
+    }
+  }
   const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
   async function save(e: React.FormEvent) {
@@ -68,6 +84,7 @@ function Form({ product, onSaved }: { product: AdminProduct; onSaved: () => void
       await patch(`/admin/products/${product.id}`, {
         name: parsed.data.name,
         description,
+        categoryId,
         status,
         basePrice: Number(parsed.data.basePrice).toFixed(2),
         minQty: parsed.data.minQty,
@@ -94,9 +111,14 @@ function Form({ product, onSaved }: { product: AdminProduct; onSaved: () => void
         subtitle={`${product.category.name} · ${product.slug} · ${product.pricingMode === "PER_AREA" ? "Prix au m²" : "Prix à la pièce"} (${product.currency})`}
         actions={
           canWrite && (
-            <Button type="submit" variant="sun" disabled={busy} data-testid="product-save">
-              {busy && <Loader2 className="animate-spin" />} Enregistrer
-            </Button>
+            <>
+              <Button type="button" variant="ghost" onClick={() => setConfirm(true)} data-testid="product-delete">
+                <Trash2 /> Supprimer
+              </Button>
+              <Button type="submit" variant="sun" disabled={busy} data-testid="product-save">
+                {busy && <Loader2 className="animate-spin" />} Enregistrer
+              </Button>
+            </>
           )
         }
       />
@@ -117,11 +139,12 @@ function Form({ product, onSaved }: { product: AdminProduct; onSaved: () => void
           <Field id="p-desc" label="Description">
             <Textarea id="p-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
+          <CategorySelect value={categoryId} onChange={setCategoryId} canCreate={canWrite} />
           <Field id="p-status" label="Statut">
             <Select id="p-status" value={status} onChange={(e) => setStatus(e.target.value as AdminProduct["status"])} data-testid="product-status">
               <option value="ACTIVE">Actif (visible en boutique)</option>
               <option value="DRAFT">Brouillon</option>
-              <option value="ARCHIVED">Archivé</option>
+              <option value="ARCHIVED">Retiré de la boutique (archivé)</option>
             </Select>
           </Field>
           <div className="grid grid-cols-2 gap-3">
@@ -175,9 +198,18 @@ function Form({ product, onSaved }: { product: AdminProduct; onSaved: () => void
               <input type="checkbox" checked={sizesRequired} onChange={(e) => setSizesRequired(e.target.checked)} className="size-4 accent-ip-teal" /> Taille obligatoire
             </label>
           </div>
-          <p className="text-xs text-ip-muted">Les photos du produit sont gérées dans la configuration du site (limitation actuelle).</p>
         </Card>
+        <PhotosCard product={product} canWrite={canWrite} onChange={onSaved} />
       </fieldset>
+      <ConfirmDialog
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        onConfirm={remove}
+        danger
+        title="Supprimer ce produit ?"
+        message="Il est supprimé définitivement avec ses photos. Pour seulement le cacher de la boutique, choisissez le statut « Retiré de la boutique »."
+        confirmLabel="Supprimer"
+      />
     </form>
   );
 }

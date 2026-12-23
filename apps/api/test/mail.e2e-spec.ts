@@ -136,6 +136,18 @@ describe('Mailbox (e2e)', () => {
     expect(hooks[1]).toContain('&d=public');
   });
 
+  it('keeps the notification subscription of a device', async () => {
+    const key = await call('get', '/push/key');
+    expect(key.body.data.publicKey.length).toBeGreaterThan(60);
+    expect((await call('get', '/push/key')).body.data.publicKey).toBe(key.body.data.publicKey);
+    await call('post', '/push/subscribe').send({ endpoint: 'http://insecure.example', p256dh: 'a', auth: 'b' }).expect(422);
+    const endpoint = `https://push.example/${suffix}`;
+    await call('post', '/push/subscribe').send({ endpoint, p256dh: 'a', auth: 'b' }).expect(204);
+    expect(await prisma.pushSubscription.count({ where: { endpoint } })).toBe(1);
+    await call('post', '/push/unsubscribe').send({ endpoint }).expect(204);
+    expect(await prisma.pushSubscription.count({ where: { endpoint } })).toBe(0);
+  });
+
   it('creates another mailbox', async () => {
     const res = await call('post', '/mailboxes').send({ name: 'Ventes', localPart: 'ventes', signature: 'Équipe ventes' });
     expect(res.status).toBe(201);
