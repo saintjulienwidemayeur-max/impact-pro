@@ -629,8 +629,10 @@ const server = http.createServer(async (req, res) => {
     if (route === "/admin/mail/status") {
       if (!need("mail.read")) return;
       if (!S.mail) return fail(res, 404, "NOT_FOUND", "Cannot GET /api/v1/admin/mail/status"); // stage-2 module absent
-      return ok(res, { configured: true, provider: "resend", fromAddress: "contact@example.com", lastSyncAt: now(), unread: 0 });
+      return ok(res, { configured: true, receiving: true, unread: 0, drafts: 0, mailboxes: [{ id: "box1", name: "Contact", address: "contact@example.com", signature: "" }] });
     }
+
+    if (route === "/admin/mail/messages") return ok(res, [], { page: 1, pageSize: 25, total: 0, totalPages: 1 });
 
     return fail(res, 404, "NOT_FOUND", `Route inconnue : ${method} ${route}`);
   } catch (e) {

@@ -11,6 +11,7 @@ import type { Env } from './config/env';
 import { CatalogModule } from './catalog/catalog.module';
 import { CustomOrdersModule } from './custom-orders/custom-orders.module';
 import { HealthModule } from './health/health.module';
+import { MailModule } from './mail/mail.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QuoteRequestsModule } from './quote-requests/quote-requests.module';
@@ -37,6 +38,7 @@ import { UploadsModule } from './uploads/uploads.module';
     CustomOrdersModule,
     BillingModule,
     QuoteRequestsModule,
+    MailModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

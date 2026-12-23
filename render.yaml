@@ -29,6 +29,12 @@ services:
         sync: false       # first admin account, created at startup
       - key: ADMIN_BOOTSTRAP_PASSWORD
         sync: false       # temporary: must be changed at first login
+      - key: MAIL_DOMAIN
+        value: impactproonline.com
+      - key: BREVO_API_KEY
+        sync: false       # see docs/mail.md
+      - key: MAIL_INBOUND_TOKEN
+        generateValue: true
       - key: NEXT_PUBLIC_WHATSAPP_NUMBER
         sync: false
       - key: UPLOAD_DIR

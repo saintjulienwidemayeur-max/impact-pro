@@ -62,6 +62,15 @@ export const envSchema = z.object({
    */
   ADMIN_BOOTSTRAP_EMAIL: z.string().email().optional(),
   ADMIN_BOOTSTRAP_PASSWORD: z.string().min(12, 'ADMIN_BOOTSTRAP_PASSWORD must be at least 12 characters').max(128).optional(),
+  /** Back-office mailbox through Brevo (HTTPS). Without BREVO_API_KEY and MAIL_DOMAIN, mail is "not configured". */
+  BREVO_API_KEY: z.string().optional(),
+  /** Domain the mailboxes are on, e.g. impactproonline.com (authenticated as a sender domain in Brevo). */
+  MAIL_DOMAIN: z.string().toLowerCase().optional(),
+  /** Subdomain whose MX records point to Brevo inbound parsing. Default: reply.<MAIL_DOMAIN>. */
+  MAIL_INBOUND_DOMAIN: z.string().toLowerCase().optional(),
+  /** Secret token of the Brevo inbound webhook URL (Brevo does not sign its calls). */
+  MAIL_INBOUND_TOKEN: z.string().min(24).optional(),
+  MAIL_FROM_NAME: z.string().default('Impact Pro'),
   /** Number of reverse-proxy hops to trust for req.ip (Render load balancer = 1). 0 disables. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(1),
 });

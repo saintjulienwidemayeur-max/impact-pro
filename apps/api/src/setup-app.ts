@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { validationExceptionFactory } from './common/validation';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
@@ -18,6 +19,7 @@ export function setupApp(app: INestApplication): INestApplication {
     (app.getHttpAdapter().getInstance() as { set: (key: string, value: unknown) => void }).set('trust proxy', env.TRUST_PROXY_HOPS);
   }
 
+  (app as NestExpressApplication).useBodyParser('json', { limit: '2mb' });
   app.use(requestIdMiddleware);
   app.use(helmet());
   app.use(cookieParser(env.COOKIE_SECRET));

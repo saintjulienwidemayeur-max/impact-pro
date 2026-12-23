@@ -7,7 +7,8 @@ import { BillingStatsProviderImpl } from './billing-stats.provider';
 import { BillingStatsService } from './billing-stats.service';
 import { DocumentsController } from './documents.controller';
 import { DocumentsService } from './documents.service';
-import { NotConfiguredDocumentMailer } from './mailer/not-configured-document-mailer';
+import { MailModule } from '../mail/mail.module';
+import { MailDocumentMailer } from '../mail/mail-document-mailer';
 import { NumberingService } from './numbering.service';
 import { PdfService } from './pdf.service';
 import { DOCUMENT_MAILER } from './ports/document-mailer.port';
@@ -15,7 +16,7 @@ import { PublicDocumentsController } from './public-documents.controller';
 import { ReportsService } from './reports.service';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, MailModule],
   // `documents/export.csv` is declared before `documents/:id` inside DocumentsController.
   controllers: [DocumentsController, BillingSettingsController, ReportsController, PublicDocumentsController],
   providers: [
@@ -27,8 +28,8 @@ import { ReportsService } from './reports.service';
     NumberingService,
     PdfService,
     StaffGuard,
-    // Default: no mail provider. The mail module overrides this token with a real implementation.
-    { provide: DOCUMENT_MAILER, useClass: NotConfiguredDocumentMailer },
+    // Throws MailNotConfiguredError while no mail provider is configured.
+    { provide: DOCUMENT_MAILER, useExisting: MailDocumentMailer },
   ],
   exports: [DocumentsService, BillingSettingsService, BillingStatsService, BillingStatsProviderImpl, DOCUMENT_MAILER],
 })

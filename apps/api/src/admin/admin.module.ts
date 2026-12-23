@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { BillingModule } from '../billing/billing.module';
 import { BillingStatsProviderImpl } from '../billing/billing-stats.provider';
+import { MailModule } from '../mail/mail.module';
 import { CustomersModule } from '../customers/customers.module';
 import { AdminMeController } from './admin-me.controller';
 import { AdminAuditController } from './audit/admin-audit.controller';
@@ -20,7 +21,7 @@ import { AdminUsersController } from './users/admin-users.controller';
 import { AdminUsersService } from './users/admin-users.service';
 
 @Module({
-  imports: [AuthModule, CustomersModule, BillingModule],
+  imports: [AuthModule, CustomersModule, BillingModule, MailModule],
   controllers: [
     AdminMeController,
     AdminDashboardController,

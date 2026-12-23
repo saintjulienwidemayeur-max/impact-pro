@@ -810,3 +810,85 @@ model QuoteRequest {
   @@index([customerId])
   @@index([createdAt])
 }
+
+enum MailFolder {
+  INBOX
+  SENT
+  DRAFT
+  ARCHIVE
+  TRASH
+  /// Permanently deleted: content wiped, row kept so the provider sync does not import it again.
+  DELETED
+}
+
+enum MailDirection {
+  IN
+  OUT
+}
+
+/// A public address (contact@, ventes@…) e-mail is sent from and received at.
+model Mailbox {
+  id        String        @id @default(cuid())
+  name      String
+  /// Part before the @: the public address is localPart@MAIL_DOMAIN, answers arrive at localPart@MAIL_INBOUND_DOMAIN.
+  localPart String        @unique
+  signature String        @default("")
+  createdAt DateTime      @default(now())
+  messages  MailMessage[]
+}
+
+/// One e-mail of the back-office mailbox (received, sent or draft).
+model MailMessage {
+  id          String        @id @default(cuid())
+  folder      MailFolder
+  direction   MailDirection
+  /// Folder to restore to when taken out of the trash.
+  prevFolder  MailFolder?
+  fromAddress String
+  fromName    String?
+  to          String[]
+  cc          String[]
+  bcc         String[]
+  subject     String        @default("")
+  text        String?
+  html        String?
+  snippet     String        @default("")
+  /// RFC Message-ID of a received e-mail, used for reply threading.
+  messageId   String?
+  inReplyTo   String?
+  /// Id at the mail provider.
+  providerId  String?       @unique
+  isRead      Boolean       @default(false)
+  starred     Boolean       @default(false)
+  /// Messages of one conversation share this key.
+  threadKey   String
+  mailboxId   String?
+  mailbox     Mailbox?      @relation(fields: [mailboxId], references: [id], onDelete: SetNull)
+  /// True while a draft is being handed to the provider (prevents double sends).
+  sending     Boolean       @default(false)
+  customerId  String?
+  authorId    String?
+  date        DateTime      @default(now())
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  attachments MailAttachment[]
+
+  @@index([folder, date])
+  @@index([customerId])
+  @@index([threadKey])
+  @@index([messageId])
+}
+
+model MailAttachment {
+  id          String      @id @default(cuid())
+  mailId      String
+  mail        MailMessage @relation(fields: [mailId], references: [id], onDelete: Cascade)
+  filename    String
+  contentType String
+  size        Int
+  /// Null when the file was too large to keep (only its metadata is stored).
+  content     Bytes?
+  createdAt   DateTime    @default(now())
+
+  @@index([mailId])
+}
