@@ -12,7 +12,7 @@ const flow: CustomOrderStatus[] = ["RECEIVED", "MOCKUP_SENT", "APPROVED", "IN_PR
 export const nextSteps = [
   "Nous vous envoyons la maquette et la proforma sous 24 h",
   "Vous validez",
-  "Proforma, puis paiement par carte, Zelle ou virement",
+  "Proforma, puis paiement par carte, Zelle, virement ou Dépôt Retirel",
   "Production & livraison",
 ];
 

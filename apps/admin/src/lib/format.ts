@@ -56,6 +56,7 @@ export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: "CASH", label: "Espèces" },
   { value: "BANK_TRANSFER", label: "Virement bancaire" },
   { value: "ZELLE", label: "Zelle" },
+  { value: "DEPOT_RETIREL", label: "Dépôt Retirel" },
   { value: "CARD", label: "Carte" },
   { value: "CHECK", label: "Chèque" },
   { value: "OTHER", label: "Autre" },

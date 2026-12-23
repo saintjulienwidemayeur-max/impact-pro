@@ -26,7 +26,6 @@ function TopBar() {
     <div className="bg-ip-ink text-[12.5px] text-white/75">
       <div className="container-ip flex h-9 items-center justify-center gap-4 sm:justify-between">
         <p className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-400" />
           <span>
             Basés à <strong className="font-semibold text-white">Miami</strong> · au service de vos projets en{" "}
             <strong className="font-semibold text-white">Haïti</strong>

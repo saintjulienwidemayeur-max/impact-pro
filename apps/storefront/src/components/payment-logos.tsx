@@ -30,6 +30,9 @@ export function PaymentLogos({ className }: { className?: string }) {
       <li className={`${tile} text-xs font-bold text-ip-ink`} title="Dépôt bancaire">
         Dépôt
       </li>
+      <li className={`${tile} text-xs font-bold text-ip-ink`} title="Dépôt Retirel">
+        Dépôt Retirel
+      </li>
     </ul>
   );
 }

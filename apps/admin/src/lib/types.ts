@@ -126,7 +126,7 @@ export interface CustomerDetail extends CustomerListItem {
 
 export type DocumentType = "QUOTE" | "PROFORMA" | "INVOICE";
 export type DocumentStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "PARTIALLY_PAID" | "PAID" | "VOID";
-export type PaymentMethod = "CASH" | "MONCASH" | "NATCASH" | "BANK_TRANSFER" | "ZELLE" | "CARD" | "CHECK" | "OTHER";
+export type PaymentMethod = "CASH" | "MONCASH" | "NATCASH" | "BANK_TRANSFER" | "ZELLE" | "DEPOT_RETIREL" | "CARD" | "CHECK" | "OTHER";
 
 export interface DocumentSummary {
   id: string;
