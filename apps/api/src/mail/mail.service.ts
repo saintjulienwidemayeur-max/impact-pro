@@ -70,6 +70,18 @@ export class MailService {
     return this.mailboxes();
   }
 
+  /** Registers the sender addresses and the inbound webhook in Brevo, so nobody has to do it by hand. */
+  async activate() {
+    this.requireConfigured();
+    if (!this.env.MAIL_INBOUND_TOKEN) throw new ServiceUnavailableException({ code: 'MAIL_NOT_CONFIGURED', message: 'MAIL_INBOUND_TOKEN est absent.' });
+    const publicUrl = this.env.PUBLIC_API_URL;
+    if (!publicUrl) throw new ServiceUnavailableException({ code: 'MAIL_NOT_CONFIGURED', message: 'PUBLIC_API_URL est absent.' });
+    for (const box of await this.mailboxes()) await this.brevo.createSender(box.name, box.address);
+    const url = `${publicUrl.replace(/\/$/, '')}/api/v1/mail/webhooks/brevo?token=${encodeURIComponent(this.env.MAIL_INBOUND_TOKEN)}`;
+    await this.brevo.ensureInboundWebhook(this.inboundDomain, url);
+    return { domain: this.inboundDomain };
+  }
+
   async status() {
     const [unread, drafts, mailboxes] = await Promise.all([this.unread(), this.prisma.mailMessage.count({ where: { folder: MailFolder.DRAFT } }), this.mailboxes()]);
     return {

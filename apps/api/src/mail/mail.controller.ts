@@ -48,6 +48,13 @@ export class AdminMailController {
     return this.mail.archive(id);
   }
 
+  @Post('activate')
+  @HttpCode(200)
+  @RequirePermission('users.manage')
+  activate() {
+    return this.mail.activate();
+  }
+
   @Post('mailboxes')
   @RequirePermission('users.manage')
   createMailbox(@Body() dto: MailboxDto) {

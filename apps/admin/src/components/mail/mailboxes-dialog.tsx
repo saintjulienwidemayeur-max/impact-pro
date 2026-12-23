@@ -22,6 +22,15 @@ export function MailboxesDialog({ mailboxes, onClose, onSaved }: { mailboxes: Ma
     setLocalPart("");
   };
 
+  const activate = async () => {
+    try {
+      const { domain } = await post<{ domain: string }>("/admin/mail/activate");
+      toast.success(`Réception activée pour ${domain}.`);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Action impossible.");
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -49,6 +58,12 @@ export function MailboxesDialog({ mailboxes, onClose, onSaved }: { mailboxes: Ma
           </li>
         ))}
       </ul>
+      <div className="mb-4 rounded-xl bg-ip-mist p-3 text-sm">
+        <p className="mb-2">Quand le domaine est prêt chez Brevo et GoDaddy, activez la réception (une seule fois).</p>
+        <Button variant="outline" size="sm" onClick={activate}>
+          Activer la réception
+        </Button>
+      </div>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <h3 className="font-semibold">{editing ? `Modifier ${editing.address}` : "Ajouter une adresse"}</h3>
         <Field id="b-name" label="Nom" required>

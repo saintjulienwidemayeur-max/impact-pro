@@ -51,6 +51,19 @@ export class BrevoClient {
     await this.call('/senders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email }) }, /exist|already/i);
   }
 
+  /** Makes Brevo post the mail received on `domain` to `url`; an existing webhook for that domain is updated. */
+  async ensureInboundWebhook(domain: string, url: string): Promise<void> {
+    const res = await this.call('/webhooks?type=inbound', {}, /not found|no webhook|document/i);
+    const body = (await res.json().catch(() => ({}))) as { webhooks?: { id: number; domain?: string }[] };
+    const found = body.webhooks?.find((w) => w.domain === domain);
+    const payload = { url, events: ['inboundEmailProcessed'], domain, description: 'Impact Pro - messagerie' };
+    await this.call(found ? `/webhooks/${found.id}` : '/webhooks', {
+      method: found ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(found ? payload : { ...payload, type: 'inbound' }),
+    });
+  }
+
   async downloadInbound(token: string): Promise<Buffer> {
     const res = await this.call(`/inbound/attachments/${encodeURIComponent(token)}`, {});
     return Buffer.from(await res.arrayBuffer());
@@ -70,7 +83,7 @@ export class BrevoClient {
     }
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as { message?: string } | null;
-      if (tolerate && res.status === 400 && tolerate.test(body?.message ?? '')) return res;
+      if (tolerate && (res.status === 400 || res.status === 404) && tolerate.test(body?.message ?? '')) return res;
       this.logger.error(`Brevo ${res.status} on ${path.split('/').slice(0, 3).join('/')}: ${body?.message ?? ''}`);
       throw new BadGatewayException({ code: 'MAIL_PROVIDER_ERROR', message: `Le service e-mail a refusé la demande${body?.message ? ` : ${body.message}` : ''}.` });
     }

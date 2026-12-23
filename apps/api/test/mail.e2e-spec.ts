@@ -13,6 +13,7 @@ describe('Mailbox (e2e)', () => {
   const suffix = Date.now().toString(36);
   const domain = 'mail-test.example';
   const sent: OutgoingMail[] = [];
+  const hooks: string[] = [];
   let app: INestApplication;
   let cookie = '';
   let csrf = '';
@@ -48,6 +49,9 @@ describe('Mailbox (e2e)', () => {
         return { messageId: `out-${suffix}-${sent.length}@${domain}` };
       },
       createSender: async () => undefined,
+      ensureInboundWebhook: async (d: string, url: string) => {
+        hooks.push(`${d} ${url}`);
+      },
       downloadInbound: async () => Buffer.from('png'),
     };
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(BrevoClient).useValue(brevo).compile();
@@ -115,6 +119,12 @@ describe('Mailbox (e2e)', () => {
     await call('post', `/messages/${first}/trash`).expect(200);
     await call('delete', `/messages/${first}`).expect(204);
     expect((await inbound()).body.data).toEqual({ imported: 0 });
+  });
+
+  it('activates reception by registering the inbound webhook', async () => {
+    await call('post', '/activate').expect(200);
+    expect(hooks[0]).toContain(`reply.${domain} http`);
+    expect(hooks[0]).toContain(`/api/v1/mail/webhooks/brevo?token=${TOKEN}`);
   });
 
   it('creates another mailbox', async () => {
