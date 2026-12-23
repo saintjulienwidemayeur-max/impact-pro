@@ -3,7 +3,13 @@
 set -e
 cd "$(dirname "$0")/.."
 export NEXT_PUBLIC_API_URL=/   # "/" = same origin as the pages
-export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-${RENDER_EXTERNAL_URL:-http://localhost:4000}}"
+# Canonical address for SEO (sitemap, canonical links): the custom domain when there is one.
+DOMAIN="${SITE_DOMAIN:-$MAIL_DOMAIN}"
+if [ -n "$DOMAIN" ]; then
+  export NEXT_PUBLIC_SITE_URL="https://$DOMAIN"
+else
+  export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-${RENDER_EXTERNAL_URL:-http://localhost:4000}}"
+fi
 pnpm install --frozen-lockfile --prod=false
 pnpm --filter @impact-pro/api build
 pnpm --filter @impact-pro/storefront build

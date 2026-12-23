@@ -215,8 +215,8 @@ export function SiteHeader() {
                 {count > 999 ? "999+" : count}
               </span>
             </Link>
-            <Link href={quoteHref()} className="ml-1.5 hidden h-11 items-center rounded-xl bg-ip-teal px-4 text-sm font-bold text-white hover:bg-ip-teal-600 2xl:inline-flex">
-              Demander une proforma
+            <Link href={quoteHref()} aria-label="Demander une proforma" className="ml-1.5 hidden h-11 items-center rounded-xl bg-ip-teal px-4 text-sm font-bold text-white hover:bg-ip-teal-600 2xl:inline-flex">
+              Proforma
             </Link>
             <button
               type="button"

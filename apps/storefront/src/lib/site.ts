@@ -7,7 +7,7 @@ export const site = {
     "Impact Pro, le guichet unique de votre marque : articles promotionnels (giveaways, cadeaux corporate, carnaval), achats et sourcing de produits, événements et conseil. Basés à Miami, au service d'Haïti.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   phoneDisplay: "+509 [XXXX-XXXX]",
-  email: "contact@impactpro.ht",
+  email: "contact@impactproonline.com",
   address: "Miami, Floride, États-Unis",
   hours: "Lun – Sam : 8 h 00 – 17 h 00 (heure de Miami)",
   freeShippingThresholdHTG: 10000,

@@ -15,7 +15,10 @@ const port = Number(process.env.PORT || 4000);
 const publicUrl = (process.env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).replace(/\/$/, '');
 process.env.NODE_ENV = process.env.NODE_ENV || 'production';
 process.env.API_URL = process.env.API_URL || `http://127.0.0.1:${port}`; // server-side calls stay local
-process.env.CORS_ORIGINS = process.env.CORS_ORIGINS || publicUrl;
+// The custom domain (with and without www) must be allowed to send forms, besides the Render address.
+const domain = process.env.SITE_DOMAIN || process.env.MAIL_DOMAIN;
+const origins = [...(process.env.CORS_ORIGINS || '').split(','), publicUrl, ...(domain ? [`https://${domain}`, `https://www.${domain}`] : [])];
+process.env.CORS_ORIGINS = [...new Set(origins.map((o) => o.trim()).filter(Boolean))].join(',');
 process.env.PUBLIC_API_URL = process.env.PUBLIC_API_URL || publicUrl;
 
 const isApi = (url) => /^\/api\/(v1|docs)([/?-]|$)/.test(url);

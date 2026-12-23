@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS = {
   city: 'Miami, Floride',
   country: 'États-Unis',
   phone: '+509 [XXXX-XXXX]',
-  email: 'contact@impactpro.ht',
+  email: 'contact@impactproonline.com',
   website: null,
   taxId: null,
   defaultCurrency: 'HTG',

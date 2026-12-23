@@ -32,6 +32,9 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
+  // Every page names its own address on the main domain (the same pages also answer on other hosts).
+  alternates: { canonical: "./" },
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
   keywords: ["articles promotionnels", "Haïti", "tasses personnalisées", "t-shirts", "polos brodés", "banderoles", "cartes de visite", "photocall"],
   icons: {
     icon: [
@@ -47,9 +50,9 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} · ${site.tagline}`,
     description: site.description,
-    images: [{ url: "/brand/icon-ip.png", width: 512, height: 512, alt: "Impact Pro" }],
+    images: [{ url: "/brand/og-impact-pro.png", width: 1200, height: 630, alt: "Impact Pro · Votre marque, partout." }],
   },
-  twitter: { card: "summary", title: site.name, description: site.description, images: ["/brand/icon-ip.png"] },
+  twitter: { card: "summary_large_image", title: site.name, description: site.description, images: ["/brand/og-impact-pro.png"] },
 };
 
 export const viewport: Viewport = {
@@ -58,6 +61,20 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/** Tells search engines who the business is. */
+const organization = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: site.name,
+  legalName: site.legalName,
+  url: site.url,
+  logo: `${site.url.replace(/\/$/, "")}/brand/icon-ip.png`,
+  email: site.email,
+  description: site.description,
+  areaServed: "HT",
+  address: { "@type": "PostalAddress", addressLocality: "Miami", addressRegion: "FL", addressCountry: "US" },
+});
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${fredoka.variable} ${inter.variable}`}>
@@ -65,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#contenu" className="sr-only z-[100] rounded-lg bg-ip-sun px-4 py-2 font-semibold text-ip-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Aller au contenu
         </a>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organization }} />
         <AuthProvider>
           <CartProvider>
             <SiteHeader />
