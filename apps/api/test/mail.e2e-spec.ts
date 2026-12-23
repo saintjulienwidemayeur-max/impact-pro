@@ -42,7 +42,7 @@ describe('Mailbox (e2e)', () => {
       });
 
   beforeAll(async () => {
-    Object.assign(process.env, { BREVO_API_KEY: 'test-key', MAIL_DOMAIN: domain, MAIL_INBOUND_TOKEN: TOKEN });
+    Object.assign(process.env, { BREVO_API_KEY: 'test-key', MAIL_DOMAIN: domain, MAIL_INBOUND_TOKEN: TOKEN, PUBLIC_API_URL: 'http://localhost:4000' });
     const brevo = {
       send: async (m: OutgoingMail) => {
         sent.push(m);
@@ -73,6 +73,7 @@ describe('Mailbox (e2e)', () => {
     delete process.env.BREVO_API_KEY;
     delete process.env.MAIL_DOMAIN;
     delete process.env.MAIL_INBOUND_TOKEN;
+    delete process.env.PUBLIC_API_URL;
   });
 
   it('refuses anonymous access and a wrong webhook token', async () => {
