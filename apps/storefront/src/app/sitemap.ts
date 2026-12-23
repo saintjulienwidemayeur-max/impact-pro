@@ -3,7 +3,8 @@ import { promoCategories } from "@/config/offer";
 import { listProducts, type Product } from "@/lib/api";
 import { site } from "@/lib/site";
 
-export const revalidate = 3600;
+// Built on each request: at build time the API is not running, so a prebuilt sitemap would miss every product.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url.replace(/\/$/, "");
@@ -18,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     products = await listProducts();
   } catch {
-    // API unreachable: publish static pages only; the sitemap is regenerated hourly.
+    // API unreachable: publish static pages only; the next request tries again.
     products = [];
   }
   return [
