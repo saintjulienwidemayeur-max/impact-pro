@@ -1,3 +1,4 @@
+import { safeUrl } from './request-id.middleware';
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { Request, Response } from 'express';
@@ -32,7 +33,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (status >= 500) {
       this.logger.error(
-        `[${req.id ?? '-'}] ${req.method} ${req.originalUrl} → ${status}`,
+        `[${req.id ?? '-'}] ${req.method} ${safeUrl(req.originalUrl)} → ${status}`,
         exception instanceof Error ? exception.stack : String(exception),
       );
     }

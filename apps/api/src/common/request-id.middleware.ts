@@ -14,7 +14,10 @@ export function requestIdMiddleware(req: Request & { id?: string }, res: Respons
   res.on('finish', () => {
     if (process.env.NODE_ENV === 'test') return;
     const ms = Number(process.hrtime.bigint() - start) / 1e6;
-    logger.log(`[${req.id}] ${req.method} ${req.originalUrl} ${res.statusCode} ${ms.toFixed(1)}ms`);
+    logger.log(`[${req.id}] ${req.method} ${safeUrl(req.originalUrl)} ${res.statusCode} ${ms.toFixed(1)}ms`);
   });
   next();
 }
+
+/** Secrets passed in a query string (the inbound mail webhook) must never reach the logs. */
+export const safeUrl = (url: string): string => url.replace(/([?&]token=)[^&]*/gi, '$1***');
