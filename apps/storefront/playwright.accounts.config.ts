@@ -50,7 +50,8 @@ export default defineConfig({
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
-      env: { NEXT_PUBLIC_API_URL: API, API_URL: API },
+      // The order flows are written for the build that shows prices (as in playwright.config.ts).
+      env: { NEXT_PUBLIC_API_URL: API, API_URL: API, NEXT_PUBLIC_SHOW_PRICES: "true" },
     },
   ],
 });

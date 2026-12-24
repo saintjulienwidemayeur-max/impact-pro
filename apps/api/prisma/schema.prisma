@@ -84,6 +84,26 @@ model User {
   customOrders       CustomOrder[]
   customer           Customer?
   orderEvents        CustomOrderEvent[]
+  emailTokens        EmailToken[]
+}
+
+enum EmailTokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+/// Single-use link sent by e-mail; only the SHA-256 of the token is stored.
+model EmailToken {
+  id        String            @id @default(cuid())
+  userId    String
+  purpose   EmailTokenPurpose
+  tokenHash String            @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime          @default(now())
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
 }
 
 model Membership {
@@ -840,7 +860,7 @@ model Mailbox {
 
 /// One e-mail of the back-office mailbox (received, sent or draft).
 model MailMessage {
-  id          String        @id @default(cuid())
+  id          String           @id @default(cuid())
   folder      MailFolder
   direction   MailDirection
   /// Folder to restore to when taken out of the trash.
@@ -850,28 +870,28 @@ model MailMessage {
   to          String[]
   cc          String[]
   bcc         String[]
-  subject     String        @default("")
+  subject     String           @default("")
   text        String?
   html        String?
-  snippet     String        @default("")
+  snippet     String           @default("")
   /// RFC Message-ID of a received e-mail, used for reply threading.
   messageId   String?
   inReplyTo   String?
   /// Id at the mail provider.
-  providerId  String?       @unique
-  isRead      Boolean       @default(false)
-  starred     Boolean       @default(false)
+  providerId  String?          @unique
+  isRead      Boolean          @default(false)
+  starred     Boolean          @default(false)
   /// Messages of one conversation share this key.
   threadKey   String
   mailboxId   String?
-  mailbox     Mailbox?      @relation(fields: [mailboxId], references: [id], onDelete: SetNull)
+  mailbox     Mailbox?         @relation(fields: [mailboxId], references: [id], onDelete: SetNull)
   /// True while a draft is being handed to the provider (prevents double sends).
-  sending     Boolean       @default(false)
+  sending     Boolean          @default(false)
   customerId  String?
   authorId    String?
-  date        DateTime      @default(now())
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  date        DateTime         @default(now())
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   attachments MailAttachment[]
 
   @@index([folder, date])

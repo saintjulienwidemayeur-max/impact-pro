@@ -59,6 +59,28 @@ export class LoginDto {
   password!: string;
 }
 
+export class ForgotPasswordDto {
+  @ApiProperty({ example: 'marie@example.com' })
+  @Transform(email)
+  @IsEmail()
+  @MaxLength(254)
+  email!: string;
+}
+
+export class VerifyEmailDto {
+  @ApiProperty()
+  @IsString()
+  @Length(20, 200)
+  token!: string;
+}
+
+export class ResetPasswordDto extends VerifyEmailDto {
+  @ApiProperty({ minLength: 10, maxLength: 128 })
+  @IsString()
+  @MaxLength(512)
+  newPassword!: string;
+}
+
 export class UpdateMeDto {
   @ApiPropertyOptional({ minLength: 2, maxLength: 120 })
   @Transform(trim)

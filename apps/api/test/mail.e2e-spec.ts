@@ -99,12 +99,14 @@ describe('Mailbox (e2e)', () => {
     const done = await call('post', `/drafts/${draft.id}/send`);
     expect(done.status).toBe(200);
     expect(done.body.data).toMatchObject({ folder: 'SENT', threadKey: msg.threadKey });
-    expect(sent[0]).toMatchObject({ from: { email: `contact@${domain}` }, replyTo: `contact@reply.${domain}`, inReplyTo: `in-${suffix}@client.example` });
-    expect(sent[0].attachments).toHaveLength(1);
+    // The sign-up above also sends its verification e-mail: pick the reply.
+    const reply = sent.find((m) => m.subject.startsWith('Re:'))!;
+    expect(reply).toMatchObject({ from: { email: `contact@${domain}` }, replyTo: `contact@reply.${domain}`, inReplyTo: `in-${suffix}@client.example` });
+    expect(reply.attachments).toHaveLength(1);
     expect((await call('post', `/drafts/${draft.id}/send`)).status).toBe(409);
 
     // The customer's answer joins the conversation through In-Reply-To.
-    await inbound({ Uuid: [`u2-${suffix}`], MessageId: `<in2-${suffix}@client.example>`, InReplyTo: `<out-${suffix}-1@${domain}>`, Attachments: [] });
+    await inbound({ Uuid: [`u2-${suffix}`], MessageId: `<in2-${suffix}@client.example>`, InReplyTo: `<out-${suffix}-${sent.length}@${domain}>`, Attachments: [] });
     const again = (await call('get', `/messages/${row.id}`)).body.data;
     expect(again.thread).toHaveLength(2);
   });

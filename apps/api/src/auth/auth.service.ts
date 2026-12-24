@@ -1,9 +1,10 @@
-import { ConflictException, HttpException, HttpStatus, Injectable, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, Logger, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common';
 import { Prisma, type User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from './auth.types';
 import { toAuthUser } from './auth-user';
 import type { ChangePasswordDto, LoginDto, RegisterDto, UpdateMeDto } from './dto/auth.dto';
+import { EmailLinksService } from './email-links.service';
 import { CustomersService } from '../customers/customers.service';
 import { LoginAttemptsService } from './login-attempts.service';
 import { PASSWORD_MESSAGES, PasswordService, checkPasswordPolicy } from './password.service';
@@ -31,12 +32,15 @@ function passwordError(field: string, problems: ReturnType<typeof checkPasswordP
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly passwords: PasswordService,
     private readonly sessions: SessionService,
     private readonly attempts: LoginAttemptsService,
     private readonly customers: CustomersService,
+    private readonly links: EmailLinksService,
   ) {}
 
   async register(dto: RegisterDto, meta: RequestMeta): Promise<{ user: AuthUser; token: string }> {
@@ -60,6 +64,7 @@ export class AuthService {
     await this.customers.upsertFromAccount(user);
     const token = await this.sessions.create(user.id, meta);
     await this.audit('auth.register', user.id, meta);
+    void this.links.send(user, 'VERIFY_EMAIL');
     return { user: toAuthUser(user), token };
   }
 
@@ -136,6 +141,47 @@ export class AuthService {
     const revokedSessions = await this.sessions.revokeAllForUser(userId, currentSessionId);
     await this.audit('auth.password_change', userId, meta, { revokedSessions });
     return { revokedSessions };
+  }
+
+  async resendVerification(userId: string): Promise<{ sent: boolean; alreadyVerified: boolean }> {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (user.emailVerified) return { sent: false, alreadyVerified: true };
+    return { sent: await this.links.send(user, 'VERIFY_EMAIL'), alreadyVerified: false };
+  }
+
+  async verifyEmail(token: string, meta: RequestMeta): Promise<{ ok: true }> {
+    const userId = await this.links.consume(token, 'VERIFY_EMAIL');
+    await this.prisma.user.updateMany({ where: { id: userId, emailVerified: null }, data: { emailVerified: new Date() } });
+    await this.audit('auth.email_verified', userId, meta);
+    return { ok: true };
+  }
+
+  /**
+   * Same answer, at the same speed, whether or not the account exists. Staff passwords are reset by an administrator,
+   * never by e-mail.
+   */
+  forgotPassword(email: string, meta: RequestMeta): { ok: true } {
+    void (async () => {
+      const user = await this.prisma.user.findUnique({ where: { email } });
+      if (!user || user.isStaff || user.status !== 'ACTIVE') return;
+      if (await this.links.send(user, 'RESET_PASSWORD')) await this.audit('auth.password_reset_requested', user.id, meta);
+    })().catch((e: Error) => this.logger.error(`Password reset request failed: ${e.message}`));
+    return { ok: true };
+  }
+
+  /** Sets the new password, signs every device out. Receiving the link also proves the e-mail address. */
+  async resetPassword(token: string, newPassword: string, meta: RequestMeta): Promise<{ ok: true }> {
+    const userId = await this.links.peek(token, 'RESET_PASSWORD');
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const problems = checkPasswordPolicy(newPassword, { email: user.email });
+    if (problems.length) throw passwordError('newPassword', problems);
+    const passwordHash = await this.passwords.hash(newPassword);
+    await this.links.consume(token, 'RESET_PASSWORD');
+    await this.prisma.user.update({ where: { id: userId }, data: { passwordHash, emailVerified: user.emailVerified ?? new Date() } });
+    await this.sessions.revokeAllForUser(userId);
+    this.attempts.recordSuccess(user.email);
+    await this.audit('auth.password_reset', userId, meta);
+    return { ok: true };
   }
 
   private emailTaken(): ConflictException {

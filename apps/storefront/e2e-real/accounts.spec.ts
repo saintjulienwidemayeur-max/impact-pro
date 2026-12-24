@@ -45,7 +45,7 @@ async function placeOrder(page: Page, opts: { email?: string; phone?: string } =
   if (!(await page.locator("#fullName").inputValue())) await page.locator("#fullName").fill("Marie Joseph");
   if (!(await page.locator("#phone").inputValue())) await page.locator("#phone").fill(opts.phone ?? "+509 3712-3456");
   if (opts.email) await page.locator("#email").fill(opts.email);
-  await page.getByRole("button", { name: "Confirmer la commande" }).click();
+  await page.getByRole("button", { name: "Envoyer ma demande de proforma" }).click();
   await page.waitForURL(/\/commande\/confirmation\?ref=IP-/, { timeout: 60_000 });
   return (await page.getByTestId("order-ref").textContent())!.trim();
 }
@@ -184,7 +184,7 @@ test.describe("customer accounts (real API)", () => {
     await expect(page.locator("#phone")).toHaveValue("+509 3712-3456");
     await expect(page.getByTestId("checkout-account-banner")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Confirmer la commande" }).click();
+    await page.getByRole("button", { name: "Envoyer ma demande de proforma" }).click();
     await page.waitForURL(/\/commande\/confirmation\?ref=IP-/, { timeout: 60_000 });
     const ref = (await page.getByTestId("order-ref").textContent())!.trim();
     expect(orderRequests).toEqual([WEB]); // same-origin → the session cookie travelled
@@ -216,7 +216,7 @@ test.describe("customer accounts (real API)", () => {
     await page.locator("#fullName").fill("Client Invité");
     await page.locator("#phone").fill("+509 3712-3456");
     await page.locator("#email").fill(email);
-    await page.getByRole("button", { name: "Confirmer la commande" }).click();
+    await page.getByRole("button", { name: "Envoyer ma demande de proforma" }).click();
     await page.waitForURL(/\/commande\/confirmation\?ref=IP-/, { timeout: 60_000 });
     const ref = (await page.getByTestId("order-ref").textContent())!.trim();
     expect(orderRequests).toEqual([API]); // guests keep calling the API directly
@@ -320,5 +320,24 @@ test.describe("customer accounts (real API)", () => {
     await page.waitForURL("**/mot-de-passe-oublie");
     await expect(page.getByRole("heading", { name: /retrouver l.accès/ })).toBeVisible();
     await expect(page.locator("#contenu").getByRole("link", { name: "Nous écrire" })).toHaveAttribute("href", "/contact");
+  });
+
+  test("e-mail links: banner until confirmed, reset request, and invalid links are explained", async ({ page }) => {
+    const email = await signUp(page);
+    await expect(page.getByTestId("verify-banner")).toContainText(email);
+
+    await page.goto("/mot-de-passe-oublie");
+    await page.locator("#email").fill(email);
+    await page.getByRole("button", { name: "Recevoir le lien" }).click();
+    await expect(page.getByTestId("reset-sent")).toContainText(email);
+
+    const bad = "x".repeat(43);
+    await page.goto(`/verifier-email#token=${bad}`);
+    await expect(page.locator("#contenu").getByRole("alert")).toContainText("plus valide");
+    await page.goto(`/reinitialiser-mot-de-passe#token=${bad}`);
+    await page.locator("#newPassword").fill(PASSWORD);
+    await page.locator("#confirm").fill(PASSWORD);
+    await page.getByRole("button", { name: "Changer mon mot de passe" }).click();
+    await expect(page.locator("#contenu").getByRole("alert")).toContainText("plus valide");
   });
 });

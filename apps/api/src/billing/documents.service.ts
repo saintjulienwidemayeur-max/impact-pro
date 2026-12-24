@@ -663,7 +663,8 @@ export class DocumentsService {
   // ---------------------------------------------------------------------------------------------------------------
 
   baseUrl(): string {
-    return (this.env.PUBLIC_API_URL ?? '').replace(/\/$/, '');
+    // The shop's own domain when there is one (the single service answers /api there), so clients never see the host's address.
+    return (this.env.SITE_URL ?? this.env.PUBLIC_API_URL ?? '').replace(/\/$/, '');
   }
 
   private lineRows(lines: DocumentLineDto[], totals: Prisma.Decimal[]): Prisma.DocumentLineCreateManyDocumentInput[] {

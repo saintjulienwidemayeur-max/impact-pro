@@ -44,6 +44,8 @@ export const envSchema = z.object({
   /** Account endpoints rate limits per IP: sign-ups per hour, logins per 15 minutes. */
   /** Public origin of this API, used in the links sent with documents (e.g. https://impact-pro-api.onrender.com). */
   PUBLIC_API_URL: z.string().url().optional(),
+  /** Public address of the shop, used for the links sent by e-mail (never taken from the request). */
+  SITE_URL: z.string().url().optional(),
   /** Public document links (view / PDF / accept): requests per THROTTLE_TTL_MS per IP. */
   PUBLIC_DOC_THROTTLE_LIMIT: z.coerce.number().int().positive().default(30),
   REGISTER_THROTTLE_LIMIT: z.coerce.number().int().positive().default(5),

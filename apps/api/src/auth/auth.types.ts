@@ -8,7 +8,7 @@ export interface AuthUser {
   phone: string | null;
   /** Customers are `CUSTOMER`; Impact Pro employees are `STAFF`. */
   role: 'CUSTOMER' | 'STAFF';
-  /** No e-mail service yet: always false until verification ships. */
+  /** True once the customer opened the link sent to their address. */
   emailVerified: boolean;
   createdAt: string;
   /** Staff only (omitted for customers): back-office role, permissions and the forced-password-change flag. */

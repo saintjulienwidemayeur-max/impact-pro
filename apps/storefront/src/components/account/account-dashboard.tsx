@@ -1,5 +1,6 @@
 "use client";
 
+import { VerifyEmailBanner } from "./verify-banner";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -377,6 +378,8 @@ export function AccountDashboard() {
           {leaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />} Se déconnecter
         </Button>
       </div>
+
+      {!user.emailVerified && <VerifyEmailBanner email={user.email} />}
 
       <Card
         id="orders-title"

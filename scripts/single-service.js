@@ -20,6 +20,7 @@ const domain = process.env.SITE_DOMAIN || process.env.MAIL_DOMAIN;
 const origins = [...(process.env.CORS_ORIGINS || '').split(','), publicUrl, ...(domain ? [`https://${domain}`, `https://www.${domain}`] : [])];
 process.env.CORS_ORIGINS = [...new Set(origins.map((o) => o.trim()).filter(Boolean))].join(',');
 process.env.PUBLIC_API_URL = process.env.PUBLIC_API_URL || publicUrl;
+process.env.SITE_URL = process.env.SITE_URL || (domain ? `https://${domain}` : publicUrl);
 
 const isApi = (url) => /^\/api\/(v1|docs)([/?-]|$)/.test(url);
 const isAdmin = (url) => /^\/admin([/?]|$)/.test(url);

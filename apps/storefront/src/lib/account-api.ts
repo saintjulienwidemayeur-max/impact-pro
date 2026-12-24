@@ -116,6 +116,23 @@ export async function changePassword(currentPassword: string, newPassword: strin
   return data;
 }
 
+export async function requestPasswordReset(email: string): Promise<void> {
+  await call<{ ok: true }>("/auth/forgot-password", { method: "POST", body: { email } });
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  await call<{ ok: true }>("/auth/reset-password", { method: "POST", body: { token, newPassword } });
+}
+
+export async function verifyEmail(token: string): Promise<void> {
+  await call<{ ok: true }>("/auth/verify-email", { method: "POST", body: { token } });
+}
+
+export async function resendVerification(): Promise<{ sent: boolean; alreadyVerified: boolean }> {
+  const { data } = await call<{ sent: boolean; alreadyVerified: boolean }>("/auth/resend-verification", { method: "POST" });
+  return data;
+}
+
 export async function listMyOrders(page = 1, pageSize = 10): Promise<Page<OrderSummary>> {
   const { data, meta } = await call<OrderSummary[]>(`/me/orders?page=${page}&pageSize=${pageSize}`);
   return { items: data, meta: meta ?? { page, pageSize, total: data.length } };
@@ -156,6 +173,7 @@ const messages: Record<string, string> = {
   EMAIL_TAKEN: "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
   INVALID_CURRENT_PASSWORD: "Le mot de passe actuel est incorrect.",
   PASSWORD_UNCHANGED: "Le nouveau mot de passe doit être différent de l'ancien.",
+  LINK_INVALID: "Ce lien n'est plus valide. Demandez-en un nouveau.",
   UNAUTHENTICATED: "Votre session a expiré. Veuillez vous reconnecter.",
   CSRF_INVALID: "Votre session a changé. Rechargez la page et réessayez.",
   ORIGIN_NOT_ALLOWED: "Cette requête n'est pas autorisée depuis ce site.",

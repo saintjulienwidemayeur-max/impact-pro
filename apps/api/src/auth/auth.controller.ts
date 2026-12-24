@@ -17,7 +17,7 @@ import { loginThrottle, registerThrottle } from '../common/throttle-limits';
 import { AuthService, type RequestMeta } from './auth.service';
 import type { AuthUser, AuthedRequest } from './auth.types';
 import { CurrentAuth } from './current-auth.decorator';
-import { ChangePasswordDto, LoginDto, RegisterDto, UpdateMeDto } from './dto/auth.dto';
+import { ChangePasswordDto, ForgotPasswordDto, LoginDto, RegisterDto, ResetPasswordDto, UpdateMeDto, VerifyEmailDto } from './dto/auth.dto';
 import { OriginGuard, SessionGuard } from './guards';
 import { SessionService } from './session.service';
 import type { AuthContext } from './auth.types';
@@ -105,6 +105,42 @@ export class AuthController {
   @ApiOperation({ summary: 'Update name / phone (needs x-csrf-token)' })
   async updateMe(@CurrentAuth() auth: AuthContext, @Body() dto: UpdateMeDto): Promise<{ user: AuthUser }> {
     return { user: await this.auth.updateMe(auth.user.id, dto) };
+  }
+
+  @Post('forgot-password')
+  @HttpCode(200)
+  @Throttle(registerThrottle)
+  @ApiOperation({ summary: 'E-mail a password reset link (same answer whether or not the account exists)' })
+  forgotPassword(@Body() dto: ForgotPasswordDto, @Req() req: AuthedRequest): { ok: true } {
+    return this.auth.forgotPassword(dto.email, metaOf(req));
+  }
+
+  @Post('reset-password')
+  @HttpCode(200)
+  @Throttle(loginThrottle)
+  @ApiOperation({ summary: 'Set a new password with the e-mailed token; every session is revoked' })
+  @ApiUnprocessableEntityResponse({ description: 'LINK_INVALID · VALIDATION_ERROR (policy)' })
+  resetPassword(@Body() dto: ResetPasswordDto, @Req() req: AuthedRequest): Promise<{ ok: true }> {
+    return this.auth.resetPassword(dto.token, dto.newPassword, metaOf(req));
+  }
+
+  @Post('verify-email')
+  @HttpCode(200)
+  @Throttle(loginThrottle)
+  @ApiOperation({ summary: 'Confirm the e-mail address with the e-mailed token' })
+  @ApiUnprocessableEntityResponse({ description: 'LINK_INVALID' })
+  verifyEmail(@Body() dto: VerifyEmailDto, @Req() req: AuthedRequest): Promise<{ ok: true }> {
+    return this.auth.verifyEmail(dto.token, metaOf(req));
+  }
+
+  @Post('resend-verification')
+  @HttpCode(200)
+  @UseGuards(SessionGuard)
+  @Throttle(loginThrottle)
+  @ApiCookieAuth('ip_session')
+  @ApiOperation({ summary: 'Send the verification e-mail again (needs x-csrf-token)' })
+  resendVerification(@CurrentAuth() auth: AuthContext): Promise<{ sent: boolean; alreadyVerified: boolean }> {
+    return this.auth.resendVerification(auth.user.id);
   }
 
   @Post('change-password')

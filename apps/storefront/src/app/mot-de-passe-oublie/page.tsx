@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { KeyRound, Mail, MessageCircle } from "lucide-react";
+import { ForgotPasswordForm } from "@/components/account/forgot-password-form";
 import { PageHeader } from "@/components/page-header";
 import { site, whatsappHref } from "@/lib/site";
 
@@ -14,21 +15,10 @@ export default function ForgotPasswordPage() {
         <div className="mx-auto max-w-xl rounded-[var(--radius-card)] border border-ip-line bg-white p-6 sm:p-8">
           <KeyRound className="size-10 text-ip-teal" aria-hidden="true" />
           <h2 className="mt-3 text-2xl font-bold">Nous vous aidons à retrouver l&apos;accès</h2>
-          <p className="mt-2 text-sm text-ip-muted">
-            La réinitialisation automatique par e-mail n&apos;est pas encore disponible. Pour des raisons de sécurité, notre équipe vérifie votre identité puis vous
-            aide à choisir un nouveau mot de passe.
-          </p>
-          <ol className="mt-5 space-y-3 text-sm">
-            <li className="flex gap-3">
-              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-ip-sun font-bold text-ip-ink">1</span>
-              <span className="pt-1">Écrivez-nous depuis l&apos;e-mail de votre compte, avec votre nom complet et, si possible, une référence de commande.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-ip-sun font-bold text-ip-ink">2</span>
-              <span className="pt-1">Nous confirmons votre identité, puis nous réinitialisons votre accès.</span>
-            </li>
-          </ol>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <p className="mt-2 text-sm text-ip-muted">Entrez votre e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe.</p>
+          <ForgotPasswordForm />
+          <p className="mt-6 text-sm font-semibold">Vous ne recevez rien ? Contactez-nous.</p>
+          <div className="mt-3 flex flex-wrap gap-3">
             <Link href="/contact" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ip-teal px-5 text-sm font-semibold text-white hover:bg-ip-teal-600">
               <Mail className="size-4" aria-hidden="true" /> Nous écrire
             </Link>
