@@ -70,6 +70,7 @@ const organization = JSON.stringify({
   url: site.url,
   logo: `${site.url.replace(/\/$/, "")}/brand/icon-ip.png`,
   email: site.email,
+  telephone: site.phoneDisplay,
   description: site.description,
   areaServed: "HT",
   address: { "@type": "PostalAddress", addressLocality: "Miami", addressRegion: "FL", addressCountry: "US" },

@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = {
   address: "[Adresse de l'entreprise]",
   city: 'Miami, Floride',
   country: 'États-Unis',
-  phone: '+509 [XXXX-XXXX]',
+  phone: '+1 (954) 479-2228',
   email: 'contact@impactproonline.com',
   website: null,
   taxId: null,
