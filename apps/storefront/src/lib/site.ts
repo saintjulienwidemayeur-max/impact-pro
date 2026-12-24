@@ -15,7 +15,8 @@ export const site = {
 
 /** WhatsApp deep link when a number is configured, otherwise the contact page (never a dead link). */
 export function whatsappHref(message = "Bonjour Impact Pro, j'aimerais un devis."): string {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  // The business WhatsApp number (confirmed by the owner); the variable overrides it.
+  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "19544792228";
   if (!number) return "/contact";
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
